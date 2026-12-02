@@ -1,0 +1,8 @@
+{
+  "title": "PromptScrub: Local PII and Secret Redaction for AI Chat Prompts",
+  "upload_type": "software",
+  "description": "PromptScrub is a Chrome extension that detects personal data and secrets (names, contact details, government IDs, financial numbers, API keys, passwords) in text pasted or typed into AI chat tools, replaces them with consistent placeholders before the message is sent, and shows the original values back in the reply on the user's screen only. All processing is local.",
+  "creators": [{"name": "Haque, Arpita", "affiliation": "Minnesota State University Moorhead", "orcid": "0009-0001-7853-3611"}],
+  "license": "MIT",
+  "keywords": ["privacy", "PII", "data loss prevention", "large language models", "browser extension"]
+}

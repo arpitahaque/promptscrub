@@ -1,0 +1,27 @@
+name: release
+
+# Attaches the ready-to-install extension zip to each GitHub Release.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Build zip
+        run: |
+          cd extension
+          zip -r "../promptscrub-${GITHUB_REF_NAME}.zip" . -x '.*'
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" "promptscrub-${GITHUB_REF_NAME}.zip" --clobber

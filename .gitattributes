@@ -1,0 +1,3 @@
+test/prosemirror.bundle.js linguist-vendored
+test/quill.min.js linguist-vendored
+test/quill.core.css linguist-vendored
