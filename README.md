@@ -7,6 +7,8 @@ A Chrome extension that catches private data before you send it to ChatGPT, Clau
 
 <p align="center">
   <a href="https://github.com/arpitahaque/promptscrub/actions/workflows/tests.yml"><img src="https://github.com/arpitahaque/promptscrub/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
+  <a href="https://doi.org/10.5281/zenodo.24745314"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.24745314.svg" alt="DOI"></a>
+  <a href="https://github.com/arpitahaque/promptscrub/releases/latest"><img src="https://img.shields.io/github/v/release/arpitahaque/promptscrub" alt="release"></a>
   <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white" alt="Manifest V3">
   <img src="https://img.shields.io/badge/network%20requests-0-10a37f" alt="no network requests">
   <img src="https://img.shields.io/badge/dependencies-0-10a37f" alt="no dependencies">
@@ -65,7 +67,7 @@ Phind, Character.AI, LMArena and Z.ai.
 
 **From a release (easiest):**
 
-1. Download `promptscrub-v0.1.0.zip` from the [latest release](https://github.com/arpitahaque/promptscrub/releases/latest) and unzip it.
+1. Download the `promptscrub-v….zip` file from the [latest release](https://github.com/arpitahaque/promptscrub/releases/latest) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and choose the unzipped folder.
 4. Pin PromptScrub from the puzzle-piece menu.
@@ -155,7 +157,7 @@ docs/             demo, screenshots, evaluation results
 
 ## Citation
 
-> Haque, A. (2026). *PromptScrub: Local PII and Secret Redaction for AI Chat Prompts* (Version 0.1.0) [Computer software]. https://github.com/arpitahaque/promptscrub
+> Haque, A. (2026). *PromptScrub: Local PII and Secret Redaction for AI Chat Prompts* (Version 0.1.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24745314
 
 ## Author
 

@@ -10,6 +10,7 @@ authors:
 version: 0.1.1
 date-released: 2026-12-02
 license: MIT
+doi: 10.5281/zenodo.24745314
 repository-code: "https://github.com/arpitahaque/promptscrub"
 abstract: >-
   PromptScrub is a Chrome extension that detects personal data and secrets
