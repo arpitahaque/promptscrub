@@ -10,7 +10,9 @@ Upload `promptscrub-v0.1.1.zip` from the GitHub release (the zip of the `extensi
 **Summary** (from manifest, 132 characters max):
 Catches names, IDs, card numbers, API keys and passwords before you send them to ChatGPT, Claude or Gemini. 100% local.
 
-**Category:** Privacy & Security
+**Category:** Tools
+
+> Keep the description free of long lists of brand or product names: the first submission was rejected for keyword stuffing ("Yellow Argon") because it listed every supported site and API provider.
 
 **Language:** English
 
@@ -19,30 +21,29 @@ Catches names, IDs, card numbers, API keys and passwords before you send them to
 ```
 Stop pasting private data into AI chats by accident.
 
-PromptScrub catches names, government IDs, card numbers, API keys and passwords in the text you paste or type into ChatGPT, Claude, Gemini and other AI tools, and swaps them for placeholders like [NAME_1] before you send. When the AI replies with [NAME_1], you see the real name on your screen. The AI never does.
+PromptScrub catches names, government IDs, card numbers, API keys and passwords in the text you paste or type into AI chat tools such as ChatGPT, Claude and Gemini. It swaps them for placeholders like [NAME_1] before you send. When the AI replies with [NAME_1], you see the real name on your screen. The AI never does.
 
 HOW IT WORKS
-• Paste guard: paste text with private data and PromptScrub shows what it found. Paste a redacted copy, paste the original, or cancel. Or set it to redact automatically.
+• Paste guard: paste text with private data and PromptScrub shows what it found. Paste a redacted copy, paste the original, or cancel. You can also set it to redact automatically.
 • Send guard: press Enter with private data still in the box and the message is held. "Redact now" fixes it in one click; "Send anyway" lets it through once.
 • Live badge: a small counter above the chat box updates as you type.
 • Real values in replies: placeholders in the AI's answer are shown with the original values, on your screen only.
 
 WHAT IT CATCHES
-• Secrets: API keys and tokens (OpenAI, Anthropic, AWS, GitHub, GitLab, Google, Stripe, Slack, Twilio, Hugging Face and more), passwords, private keys, database connection strings, links with tokens
-• Identity: names, Social Security numbers, passport and driver's license numbers, tax IDs, dates of birth
-• Financial: card numbers, bank accounts (IBAN), crypto wallets, account and medical record numbers
-• Contact: emails, phone numbers, street addresses, IP addresses
+• Secrets: API keys and access tokens from common developer services, passwords, private keys, database connection strings and links that contain tokens
+• Identity: names, Social Security numbers, passport and driver's license numbers, tax IDs and dates of birth
+• Financial: card numbers, bank account numbers, crypto wallet addresses, and account or medical record numbers
+• Contact: email addresses, phone numbers, street addresses and IP addresses
+
+You choose which kinds of data to detect and what happens when you paste.
 
 PRIVATE BY DESIGN
-• Runs 100% in your browser. No servers, no accounts, no network requests.
-• Nothing you type is stored. Placeholders and their real values live only in the open tab's memory and disappear when you close it.
-• One permission (storage, for your settings). Runs only on AI chat sites.
+• Runs entirely in your browser. No servers, no accounts, no network requests.
+• Nothing you type is stored. Placeholders and their real values live only in the open tab's memory and are cleared when you close it.
+• One permission (storage, for your settings). It runs only on AI chat websites.
 • Open source: https://github.com/arpitahaque/promptscrub
 
-WORKS ON
-ChatGPT, Claude, Gemini, Google AI Studio, NotebookLM, Microsoft Copilot, Perplexity, DeepSeek, Mistral, Grok, Meta AI, Poe, HuggingChat, Qwen, Kimi, Pi, You.com, Phind, Character.AI, LMArena and more.
-
-PromptScrub uses patterns, checksums and context to find private data. It catches most common formats but cannot catch everything, so keep an eye on what you share.
+PromptScrub uses patterns, checksums and context to find private data. It catches the most common formats but cannot catch everything, so keep an eye on what you share.
 ```
 
 **Graphics:**
