@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 - 2026-12-02
+
+- Shortened the extension summary to fit the Chrome Web Store's 132-character limit.
+- Added Chrome Web Store screenshots, promo tiles and listing text (`store/`).
+- Archived on Zenodo with a DOI.
+
 ## 0.1.0 - 2026-12-02
 
 First release.

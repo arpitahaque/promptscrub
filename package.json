@@ -1,6 +1,6 @@
 {
   "name": "promptscrub",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Chrome extension that catches names, emails, SSNs, card numbers, API keys and passwords before you send them to ChatGPT, Claude or Gemini. Runs 100% locally.",
   "main": "extension/detector.js",
   "scripts": {

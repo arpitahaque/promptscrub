@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "PromptScrub: PII Redactor for AI Chats",
   "short_name": "PromptScrub",
-  "version": "0.1.0",
-  "description": "Catches names, emails, phone numbers, SSNs, card numbers, API keys and passwords before you send them to ChatGPT, Claude or Gemini. 100% local.",
+  "version": "0.1.1",
+  "description": "Catches names, IDs, card numbers, API keys and passwords before you send them to ChatGPT, Claude or Gemini. 100% local.",
   "author": "Arpita Haque",
   "homepage_url": "https://github.com/arpitahaque/promptscrub",
   "permissions": [

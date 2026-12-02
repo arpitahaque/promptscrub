@@ -380,5 +380,5 @@
     return counts;
   }
 
-  return { findAll, redact, restore, summarize, LABELS, GROUPS, SECRET_TYPES: Array.from(SECRET_TYPES), TYPES: Object.keys(LABELS), version: "0.1.0" };
+  return { findAll, redact, restore, summarize, LABELS, GROUPS, SECRET_TYPES: Array.from(SECRET_TYPES), TYPES: Object.keys(LABELS), version: "0.1.1" };
 });
