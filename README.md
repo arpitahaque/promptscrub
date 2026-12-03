@@ -5,7 +5,10 @@
 <p align="center"><b>Keep names, IDs, card numbers, API keys and passwords out of your AI chats.</b><br>
 A Chrome extension that catches private data before you send it to ChatGPT, Claude or Gemini, swaps it for placeholders, and shows the real values back to you in the reply. 100% local.</p>
 
+<p align="center"><a href="https://chromewebstore.google.com/detail/promptscrub-pii-redactor/lpejgabiccbnmkdbpclkaeekelamllbb"><b>➜ Add to Chrome from the Chrome Web Store</b></a></p>
+
 <p align="center">
+  <a href="https://chromewebstore.google.com/detail/promptscrub-pii-redactor/lpejgabiccbnmkdbpclkaeekelamllbb"><img src="https://img.shields.io/chrome-web-store/v/lpejgabiccbnmkdbpclkaeekelamllbb?label=Chrome%20Web%20Store&logo=googlechrome&logoColor=white&color=10a37f" alt="Chrome Web Store"></a>
   <a href="https://github.com/arpitahaque/promptscrub/actions/workflows/tests.yml"><img src="https://github.com/arpitahaque/promptscrub/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
   <a href="https://doi.org/10.5281/zenodo.24745314"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.24745314.svg" alt="DOI"></a>
   <a href="https://github.com/arpitahaque/promptscrub/releases/latest"><img src="https://img.shields.io/github/v/release/arpitahaque/promptscrub" alt="release"></a>
@@ -65,12 +68,13 @@ Phind, Character.AI, LMArena and Z.ai.
 
 ## Install
 
-**From a release (easiest):**
+**From the Chrome Web Store (recommended):** [PromptScrub on the Chrome Web Store](https://chromewebstore.google.com/detail/promptscrub-pii-redactor/lpejgabiccbnmkdbpclkaeekelamllbb) → **Add to Chrome**, then pin it from the puzzle-piece menu. Updates install automatically.
+
+**From a release:**
 
 1. Download the `promptscrub-v….zip` file from the [latest release](https://github.com/arpitahaque/promptscrub/releases/latest) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and choose the unzipped folder.
-4. Pin PromptScrub from the puzzle-piece menu.
 
 **From source:**
 
