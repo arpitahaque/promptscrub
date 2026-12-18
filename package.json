@@ -1,13 +1,13 @@
 {
   "name": "promptscrub",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Chrome extension that catches names, emails, SSNs, card numbers, API keys and passwords before you send them to ChatGPT, Claude or Gemini. Runs 100% locally.",
   "main": "extension/detector.js",
   "scripts": {
     "test": "node --test test/detector.test.js",
-    "test:browser": "python3 test/browser_test.py && python3 test/prosemirror_test.py && python3 test/quill_test.py",
+    "test:browser": "python3 test/browser_test.py && python3 test/prosemirror_test.py && python3 test/quill_test.py && python3 test/files_test.py && python3 test/bar_test.py",
     "evaluate": "node eval/evaluate.js",
-    "package": "cd extension && zip -r ../promptscrub-extension.zip . -x '.*'"
+    "package": "sh store/build_zip.sh"
   },
   "author": "Arpita Haque <arpitakaiser@gmail.com>",
   "license": "MIT",

@@ -1,0 +1,33 @@
+Stop sharing private data with AI chats by accident.
+
+PromptScrub catches names, government IDs, card numbers, API keys and passwords in what you type, paste or upload to AI chat tools such as ChatGPT, Claude and Gemini. It swaps them for placeholders like [NAME_1] before you send. When the AI replies with [NAME_1], you see the real name on your screen. The AI never does.
+
+HOW IT WORKS
+• Live check: a small bar above the chat box shows how many private items it holds, with a one-click Redact button.
+• Placeholder chips: after redacting, hover a chip to preview the real value or click × to put one value back.
+• Select to hide: select any text in the chat box and choose Redact, or right-click it.
+• Paste guard: paste text with private data and choose a redacted copy, the original, or cancel.
+• Send guard: press Enter with private data still in the box and the message is held until you decide.
+• File check: PDF, Word and text files you add to a chat are checked first. Upload a cleaned copy, the original, or cancel.
+• Clean a file: clean a PDF, Word or text file in your browser and download the result.
+• Real values in replies: placeholders in the AI's answer are shown with the original values, marked in green, on your screen only.
+• Undo for every redaction, and a keyboard shortcut (Alt+Shift+S).
+
+WHAT IT CATCHES
+• Secrets: API keys and access tokens from common developer services, passwords, private keys, database connection strings and links that contain tokens
+• Identity: names, Social Security numbers, passport and driver's license numbers, tax IDs and dates of birth
+• Financial: card numbers, bank account numbers and SWIFT codes, crypto wallet addresses
+• Records: account, medical record, insurance, case and ORCID numbers
+• Contact: email addresses, phone numbers, street addresses, social profile links and IP addresses
+• Your own words: add company, project or client names to always hide them, and words it should never flag
+
+YOU ARE IN CONTROL
+Choose which kinds of data to detect, use a quick preset, pause it on one site, or turn it off from the toolbar. The icon shows a red count when your message holds private data.
+
+PRIVATE BY DESIGN
+• Runs entirely in your browser. No servers, no accounts, no network requests.
+• Nothing you type is stored. Placeholders and their real values live only in the open tab's memory and are cleared when you close it.
+• Two permissions: storage (your settings) and context menus (the right-click Redact item). It runs only on AI chat websites.
+• Free and open source: https://github.com/arpitahaque/promptscrub
+
+PromptScrub uses patterns, checksums and context to find private data. It catches the most common formats but cannot catch everything, so keep an eye on what you share.

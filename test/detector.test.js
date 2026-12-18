@@ -52,6 +52,40 @@ test("redaction is consistent and reversible", () => {
   assert.strictEqual(r2.text, "Ask [EMAIL_1] again");
 });
 
+test("labelled values are caught even in unusual or fake formats", () => {
+  const t = "Michael Scott (m.scott@dunder.com, +1 555-0199, SSN 000-12-3456). Fax: 701.555.0143. SSN: ***-**-6789";
+  assert.deepStrictEqual(types(t), ["NAME", "EMAIL", "PHONE", "SSN", "PHONE", "SSN"]);
+});
+
+test("names after a verb at the start of a sentence", () => {
+  assert.deepStrictEqual(values("Call Priya Patel tomorrow. Contact John Smith too."), ["Priya Patel", "John Smith"]);
+  assert.deepStrictEqual(values("Call Customer Support. Contact Hiring Manager Today."), []);
+});
+
+test("bank, legal, medical and developer identifiers", () => {
+  assert.deepStrictEqual(values("SWIFT: DEUTDEFF500"), ["DEUTDEFF500"]);
+  assert.deepStrictEqual(types("Case No. 2023-CV-01234 and 1:23-cv-04567"), ["ACCOUNT_ID", "ACCOUNT_ID"]);
+  assert.deepStrictEqual(types("NPI: 1234567893"), ["ACCOUNT_ID"]);
+  for (const s of ["whsec_" + "a1".repeat(16), "gsk_" + "Ab3".repeat(15), "lin_api_" + "x9".repeat(20), "sbp_" + "a1".repeat(20)]) {
+    assert.deepStrictEqual(types("token " + s), ["API_KEY"], s);
+  }
+  assert.deepStrictEqual(types("post to https://hooks.slack.com/services/T0000/B0000/XXXXXXXXXXXXXXXXXXXXXXXX"), ["SECRET_URL"]);
+  assert.deepStrictEqual(PS.findAll("The SWIFT network, case study 4, phone call at 3pm, +1 vote"), []);
+});
+
+test("custom words: always hide, and never-flag via skip", () => {
+  const r = PS.redact("Project Bluebird for ACME; acme said Bluebirds fly. kevin@acme.io", { terms: ["Project Bluebird", "Acme"] });
+  assert.strictEqual(r.text, "[CUSTOM_1] for [CUSTOM_2]; [CUSTOM_2] said Bluebirds fly. [EMAIL_1]");
+  assert.deepStrictEqual(PS.findAll("Ask Jordan Peterson", { skip: (f) => f.value === "Jordan Peterson" }), []);
+  assert.ok(!PS.TYPES.includes("CUSTOM"));
+});
+
+test("resume header: street direction, profile links, ORCID", () => {
+  const t = "1119 19th St S, Moorhead, MN 56560 · linkedin.com/in/jane-doe · github.com/janedoe/tools · ORCID 0000-0002-1825-0097";
+  assert.deepStrictEqual(values(t), ["1119 19th St S", "Moorhead, MN 56560", "linkedin.com/in/jane-doe", "github.com/janedoe/tools", "0000-0002-1825-0097"]);
+  assert.deepStrictEqual(PS.findAll("See github.com/features, https://x.com/home and ORCID 0000-0002-1825-0098"), []);
+});
+
 test("types can be switched off", () => {
   assert.deepStrictEqual(PS.findAll("a@b.co 512-48-9921", { types: ["SSN"] }).map((f) => f.type), ["SSN"]);
 });

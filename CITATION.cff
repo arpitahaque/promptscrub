@@ -7,8 +7,8 @@ authors:
     given-names: Arpita
     affiliation: Minnesota State University Moorhead
     orcid: "https://orcid.org/0009-0001-7853-3611"
-version: 0.1.1
-date-released: 2026-12-02
+version: 0.2.0
+date-released: "2026-12-17"
 license: MIT
 doi: 10.5281/zenodo.24745314
 repository-code: "https://github.com/arpitahaque/promptscrub"

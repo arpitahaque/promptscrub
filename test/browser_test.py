@@ -34,10 +34,21 @@ results = []
 def check(name, cond):
     results.append((name, bool(cond))); print(("PASS " if cond else "FAIL ") + name)
 
+
+def close_welcome(ctx):
+    """First install opens the welcome page in a new tab; close it like a user would."""
+    import time
+    for _ in range(20):
+        if any("welcome.html" in pg.url for pg in ctx.pages): break
+        time.sleep(0.2)
+    for pg in list(ctx.pages):
+        if "welcome.html" in pg.url: pg.close()
+
 with sync_playwright() as p:
     ctx = p.chromium.launch_persistent_context(tempfile.mkdtemp(), channel=CHANNEL, headless=False,
         args=["--headless=new", f"--disable-extensions-except={EXT}", f"--load-extension={EXT}"])
-    page = ctx.new_page()
+    close_welcome(ctx)
+    page = ctx.new_page(); page.bring_to_front()
     page.route("https://chatgpt.com/**", lambda r: r.fulfill(status=200, content_type="text/html", body=PAGE))
     page.goto("https://chatgpt.com/c/test")
     page.wait_for_timeout(1500)
@@ -72,6 +83,24 @@ with sync_playwright() as p:
     sent = page.evaluate("window.__sent")
     check("site receives only placeholders", "[SSN_1]" in sent and "512-48" not in sent and "John" not in sent)
     check("reply shows real name on screen", "John Smith" in page.inner_text("#reply"))
+    # The highlight is drawn by the browser (no new elements): look for its green tint.
+    import io
+    from PIL import Image
+    page.wait_for_timeout(300)
+    img = Image.open(io.BytesIO(page.locator("#reply").screenshot())).convert("RGB")
+    green = sum(1 for (r, g, b) in img.get_flattened_data() if g > r + 15 and g > b + 5)
+    check("restored value is marked on screen (page elements untouched)",
+          green > 30 and page.evaluate("document.getElementById('promptscrub-host').hasAttribute('data-marks') && document.querySelectorAll('#reply *').length === 0"))
+    # Hovering the marked value explains it; leaving hides the tooltip.
+    box = page.locator("#reply").bounding_box()
+    text = page.inner_text("#reply"); i = text.index("John Smith")
+    hit = False
+    for dx in range(0, int(box["width"]), 6):
+        page.mouse.move(box["x"] + dx, box["y"] + box["height"] / 2); page.wait_for_timeout(40)
+        if page.evaluate("document.getElementById('promptscrub-host').hasAttribute('data-marktip')"): hit = True; break
+    check("hover on a marked value shows the tooltip", hit)
+    page.mouse.move(2, 2); page.wait_for_timeout(200)
+    check("tooltip hides when the mouse leaves", not page.evaluate("document.getElementById('promptscrub-host').hasAttribute('data-marktip')"))
 
     # 3. Typing sensitive data then Enter -> blocked, Redact now
     page.fill("#ta", "")

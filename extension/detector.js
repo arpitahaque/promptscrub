@@ -69,8 +69,8 @@
     CONNECTION_STRING: "Database connection string",
     SSN: "Social Security number",
     CREDIT_CARD: "Credit card number",
-    IBAN: "Bank account (IBAN)",
-    ACCOUNT_ID: "Account or record number",
+    IBAN: "Bank account (IBAN or SWIFT)",
+    ACCOUNT_ID: "Account, record or case number",
     GOVERNMENT_ID: "Government ID",
     CRYPTO_WALLET: "Crypto wallet address",
     SECRET_URL: "Link with a password or token",
@@ -79,14 +79,16 @@
     DATE_OF_BIRTH: "Date of birth",
     ADDRESS: "Street address",
     IP_ADDRESS: "IP or device address",
+    PROFILE_URL: "Social profile link",
     NAME: "Person's name",
+    CUSTOM: "Your custom word",
   };
 
   // Higher number wins when two findings overlap.
   const PRIORITY = {
     PRIVATE_KEY: 100, CONNECTION_STRING: 95, SECRET_URL: 92, API_KEY: 90, PASSWORD: 85, CREDIT_CARD: 80,
     SSN: 78, GOVERNMENT_ID: 77, IBAN: 76, CRYPTO_WALLET: 74, EMAIL: 70, ACCOUNT_ID: 65, DATE_OF_BIRTH: 60, PHONE: 55,
-    IP_ADDRESS: 50, ADDRESS: 45, NAME: 40,
+    IP_ADDRESS: 50, PROFILE_URL: 48, ADDRESS: 45, NAME: 40, CUSTOM: 30, // custom words lose to any longer overlapping finding
   };
 
   // Secrets are always dangerous to paste into an AI tool.
@@ -97,10 +99,22 @@
     ["Secrets", ["API_KEY", "PASSWORD", "PRIVATE_KEY", "CONNECTION_STRING", "SECRET_URL"]],
     ["Identity", ["NAME", "SSN", "GOVERNMENT_ID", "DATE_OF_BIRTH"]],
     ["Financial", ["CREDIT_CARD", "IBAN", "CRYPTO_WALLET", "ACCOUNT_ID"]],
-    ["Contact & location", ["EMAIL", "PHONE", "ADDRESS", "IP_ADDRESS"]],
+    ["Contact & location", ["EMAIL", "PHONE", "ADDRESS", "PROFILE_URL", "IP_ADDRESS"]],
   ];
 
   // -------------------------------------------------------------- helpers --
+
+  // ORCID iD check character (ISO 7064 MOD 11-2).
+  function orcidValid(s) {
+    const d = s.replace(/-/g, "");
+    let total = 0;
+    for (let i = 0; i < 15; i++) total = (total + (d.charCodeAt(i) - 48)) * 2;
+    const r = (12 - (total % 11)) % 11;
+    return d[15] === (r === 10 ? "X" : String(r));
+  }
+
+  // Paths on these sites that are not someone's profile.
+  const NOT_PROFILE = /^(?:about|features|pricing|login|logout|signup|join|explore|topics|settings|marketplace|home|search|i|share|intent|hashtag|help|terms|privacy|policies|legal|blog|jobs|careers|notifications|messages|watch|explore|reel|reels|stories|p|tv|events|groups|pages|marketplace|sponsors|enterprise|team|customer-stories|security|readme|collections|trending|apps|orgs|new|login|sessions|contact|status|docs|site|developers|business)$/i;
 
   function luhn(digits) {
     let sum = 0, alt = false;
@@ -188,6 +202,24 @@
     ["API_KEY", /\b\d{8,10}:AA[A-Za-z0-9_-]{33}\b/g],                                  // Telegram bot
     ["API_KEY", /\b[MN][A-Za-z\d]{23,25}\.[\w-]{6}\.[\w-]{27,38}\b/g],                    // Discord bot
     ["API_KEY", /\b(?:sq0atp|sq0csp|EAAA)[A-Za-z0-9_-]{22,}/g],                          // Square
+    ["API_KEY", /\bwhsec_[A-Za-z0-9+\/=]{24,}/g],                                         // Stripe webhook secret
+    ["API_KEY", /\bxapp-\d-[A-Z0-9]+-\d+-[a-f0-9]{32,}\b/g],                              // Slack app token
+    ["API_KEY", /\blin_(?:api|oauth)_[A-Za-z0-9]{32,}\b/g],                                 // Linear
+    ["API_KEY", /\b(?:ntn_[A-Za-z0-9]{40,}|secret_[A-Za-z0-9]{43})\b/g],                      // Notion
+    ["API_KEY", /\bgsk_[A-Za-z0-9]{40,}\b/g],                                               // Groq
+    ["API_KEY", /\br8_[A-Za-z0-9]{30,}\b/g],                                                // Replicate
+    ["API_KEY", /\bpplx-[A-Za-z0-9]{40,}\b/g],                                              // Perplexity
+    ["API_KEY", /\bATATT[A-Za-z0-9_=-]{40,}/g],                                              // Atlassian
+    ["API_KEY", /\bPMAK-[a-f0-9]{24}-[a-f0-9]{34}\b/g],                                     // Postman
+    ["API_KEY", /\bsbp_[a-f0-9]{40}\b/g],                                                   // Supabase
+    ["API_KEY", /\bdapi[a-f0-9]{32}(?:-\d)?\b/g],                                           // Databricks
+    ["API_KEY", /\bdp\.(?:pt|st|sa|ct)\.[A-Za-z0-9]{40,}\b/g],                              // Doppler
+    ["API_KEY", /\b(?:sk|pk)\.eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/g],                  // Mapbox
+    ["API_KEY", /\bglc_[A-Za-z0-9+\/=]{32,}/g],                                             // Grafana
+    ["API_KEY", /\bAKC[a-zA-Z0-9]{10,}\b/g, { check: (s) => s.length >= 70 }],             // JFrog
+    ["SECRET_URL", /\bhttps:\/\/hooks\.slack\.com\/(?:services|workflows|triggers)\/[A-Za-z0-9\/_-]{20,}/g], // Slack webhook
+    ["SECRET_URL", /\bhttps:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[A-Za-z0-9_-]{30,}/g], // Discord webhook
+    ["SECRET_URL", /\bhttps:\/\/[a-z0-9-]+\.webhook\.office\.com\/[^\s'"`<>]{30,}/gi],              // Teams webhook
     ["API_KEY", /\bAccountKey=([A-Za-z0-9+\/=]{40,})/g, { group: 1 }],                  // Azure storage
     ["API_KEY", /\b(?:SharedAccessSignature|sig)=([A-Za-z0-9%+\/=]{30,})/g, { group: 1 }],
     ["API_KEY", /\baws.{0,20}secret.{0,20}?[:=]\s*["']?([A-Za-z0-9\/+=]{40})\b/gi, { group: 1 }],
@@ -199,7 +231,8 @@
     ["PASSWORD", /\b(?:password|passwd|pwd|passcode|passphrase)\b(?:\s*[:=]\s*|\s+(?:is|was)\s+(?:set to\s+)?|\s+-\s+)["'`]?([^\s"'`]{4,})/gi, { group: 1, trim: /[.,;:)\]]+$/ }],
     ["CREDIT_CARD", /\b(?:\d[ -]?){12,18}\d\b/g, { check: (s) => { const d = s.replace(/\D/g, ""); return d.length >= 13 && d.length <= 19 && /^[3-6]/.test(d) && luhn(d); } }],
     ["SSN", /\b(?!000|666|9\d\d)\d{3}([- ])(?!00)\d{2}\1(?!0000)\d{4}\b/g],
-    ["SSN", /\b(?:ssn|social security(?: number| no\.?| #)?|ss#)\s*(?:is|:|#)?\s*((?!000|666|9\d\d)\d{3}-?(?!00)\d{2}-?(?!0000)\d{4})\b/gi, { group: 1 }],
+    ["SSN", /\b(?:ssn|social security(?: number| no\.?| #)?|ss#|ssn#)\s*(?:is|:|#|-)?\s*(\d{3}([- ]?)\d{2}\2\d{4})\b/gi, { group: 1 }],
+    ["SSN", /\b(?:ssn|social security(?: number| no\.?| #)?)\s*(?:is|:|#|-)?\s*((?:\*|x|X|•|\d){3}-(?:\*|x|X|•|\d){2}-\d{4})\b/gi, { group: 1, check: (s) => /\d{4}$/.test(s) }],
     ["IBAN", /\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?\b/g, { check: ibanValid }],
     ["GOVERNMENT_ID", /\b(?:passport|driver'?s?\s+licen[cs]e|DL|national\s+id(?:entity)?(?:\s+card)?|NID|NIC|aadhaa?r|PAN(?:\s+card)?|SIN|NINO|national\s+insurance|EIN|ITIN|TIN|tax\s*id|tax\s+identification|medicare|MBI|voter\s+id|green\s+card|alien|A-number|visa\s+(?:number|no\.?|#))(?:\s+(?:number|no\.?|#|id))?\s*(?:is|:|#|-)?\s*([A-Z0-9][A-Z0-9 -]{4,18}[A-Z0-9])\b/gi, { group: 1, check: (s) => /\d/.test(s.split(/\s/)[0]) && s.replace(/\D/g, "").length >= 4 }],
     ["GOVERNMENT_ID", /\b[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z] ?\d{2} ?\d{2} ?\d{2} ?[A-D]\b/g],              // UK National Insurance
@@ -212,15 +245,24 @@
     ["CRYPTO_WALLET", /\b0x[a-fA-F0-9]{40}\b/g],
     ["ACCOUNT_ID", /\b[A-HJ-NPR-Z0-9]{17}\b/g, { check: vinValid }],
     ["IP_ADDRESS", /\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b/g],
+    ["PROFILE_URL", /\b(?:https?:\/\/)?(?:www\.|[a-z]{2}\.)?(?:linkedin\.com\/(?:in|pub)|github\.com|gitlab\.com|x\.com|twitter\.com|facebook\.com|fb\.com|instagram\.com|threads\.net|tiktok\.com|medium\.com|bsky\.app\/profile|youtube\.com|reddit\.com\/(?:u|user))\/@?([A-Za-z0-9][A-Za-z0-9_.-]{1,99})(?:\/[A-Za-z0-9_.-]+)*\/?/gi,
+      { check: (s) => { const m = s.match(/\.(?:com|net|app)\/(?:(?:in|pub|profile|u|user)\/)?@?([^/?#]+)/i); return !!m && !NOT_PROFILE.test(m[1]); } }],
+    ["ACCOUNT_ID", /\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b/g, { check: orcidValid }],                // ORCID iD
     ["EMAIL", /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g],
     ["ACCOUNT_ID", /\b(?:mrn|medical record(?: number| no\.?| #)?|patient id|member id|policy(?: number| no\.?| #)|account(?: number| no\.?| #)|acct(?: no\.?| #)?|routing(?: number| no\.?)?|employee id|student id|case (?:number|no\.?|#)|claim (?:number|no\.?|#)|routing|swift|bic|sort code|license plate|plate(?: number)?|vin|serial(?: number| no\.?)?)\s*(?:is|:|#|-)?\s*([A-Z0-9][A-Z0-9-]{4,})\b/gi, { group: 1, check: (s) => /\d/.test(s) }],
+    ["IBAN", /\b(?:swift|bic)(?:\s*(?:code|no\.?|#|number))?\s*(?:is|:|#|-)?\s*([A-Za-z]{6}[A-Za-z0-9]{2}(?:[A-Za-z0-9]{3})?)\b/gi, { group: 1, check: (s) => s === s.toUpperCase() && /^[A-Z]{6}/.test(s) }],
+    ["ACCOUNT_ID", /\b(?:docket|case|cause|matter|file)(?:\s*(?:number|no\.?|#|num))\s*(?:is|:|#|-)?\s*([A-Z0-9][A-Z0-9:.\/-]{3,})\b/gi, { group: 1, check: (s) => /\d/.test(s) }],
+    ["ACCOUNT_ID", /\b\d{1,2}:\d{2}-(?:cv|cr|mj|mc|bk|ap|md)-\d{3,6}(?:-[A-Z]{2,4})*\b/gi],    // US federal court docket
+    ["ACCOUNT_ID", /\b(?:npi|dea(?: number| no\.?| #)?|insurance id|subscriber id|group(?: number| no\.?| #)|health plan(?: id| number)|beneficiary id|encounter id|accession(?: number| no\.?| #)?|loan(?: number| no\.?| #)|invoice(?: number| no\.?| #)|tracking(?: number| no\.?| #)|ticket(?: number| no\.?| #)|badge(?: number| no\.?| #|id)|patient(?: number| no\.?| #))\s*(?:is|:|#|-)?\s*([A-Z0-9][A-Z0-9-]{4,})\b/gi, { group: 1, check: (s) => /\d/.test(s) }],
     ["DATE_OF_BIRTH", new RegExp(`\\b(?:dob|d\\.o\\.b\\.?|date of birth|birth ?date|born(?: on)?|birthday(?: is)?)\\s*[:\\-]?\\s*(${DATE})`, "gi"), { group: 1 }],
     ["PHONE", /(?:\+1[\s.-]?)?(?:\(\d{3}\)\s?|\b\d{3}[\s.-])\d{3}[\s.-]\d{4}\b/g],
     ["PHONE", /\+(?!1[\s.-]?\d{3}[\s.-]\d{3}[\s.-]\d{4})\d{1,3}(?:[\s.-]?\d{2,5}){2,4}\b/g, { check: (s) => { const n = s.replace(/\D/g, "").length; return n >= 9 && n <= 15; } }],
     ["PHONE", /\b(?:phone|tel|cell|mobile|call(?: me)?(?: at)?|text(?: me)?(?: at)?)\s*[:#]?\s*(\d{10})\b/gi, { group: 1 }],
+    ["PHONE", /\+\d{1,3}[\s.-]?\d{3}[\s.-]\d{4}\b/g],
+    ["PHONE", /\b(?:phone|tel|telephone|cell|mobile|fax|whatsapp|contact(?: number| no\.?)?|ph)\s*(?:number|no\.?|#)?\s*[:#-]?\s*(\+?\(?\d[\d\s().-]{5,17}\d)/gi, { group: 1, check: (s) => { const n = s.replace(/\D/g, "").length; return n >= 7 && n <= 15 && !/^\d{4}-\d{2}-\d{2}$/.test(s); } }],
     ["IP_ADDRESS", /\b(?:\d{1,3}\.){3}\d{1,3}\b/g, { check: ipv4Valid }],
     ["IP_ADDRESS", /\b(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}\b|\b(?:[0-9a-f]{1,4}:){1,6}:(?:[0-9a-f]{1,4}:?){1,6}\b/gi, { check: (s) => (s.match(/:/g) || []).length >= 3 }],
-    ["ADDRESS", new RegExp(`\\b\\d{1,6}\\s+(?:[NSEW]\\.?\\s+)?(?:[A-Z0-9][A-Za-z0-9'.-]*\\s+){1,4}${STREET}\\b\\.?(?:,?\\s+(?:apt|apartment|suite|ste|unit|#)\\.?\\s*[A-Za-z0-9-]+)?`, "gi"),
+    ["ADDRESS", new RegExp(`\\b\\d{1,6}\\s+(?:[NSEW]\\.?\\s+)?(?:[A-Z0-9][A-Za-z0-9'.-]*\\s+){1,4}${STREET}\\b\\.?(?:\\s+(?:[NS][EW]|[NSEW])\\b\\.?(?!\\w))?(?:,?\\s+(?:apt|apartment|suite|ste|unit|#)\\.?\\s*[A-Za-z0-9-]+)?`, "gi"),
       { check: (s) => /[A-Za-z]/.test(s.replace(/^\d+/, "")) }],
     ["ADDRESS", /\b(?:(?:St|Ste|Ft|Mt|Saint|Fort|Mount)\.?\s)?[A-Z][a-z]+(?:\s[A-Z][a-z]+){0,2},\s(?:A[KLRZ]|C[AOT]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[ADEINOST]|N[CDEHJMVY]|O[HKR]|PA|RI|S[CD]|T[NX]|UT|V[AT]|W[AIVY])\s\d{5}(?:-\d{4})?\b/g],
   ];
@@ -281,6 +323,17 @@
       }
     }
 
+    // The user's own "always hide" words and phrases (case-insensitive,
+    // whole words). These always run, whatever types are switched off.
+    for (const term of (options && options.terms) || []) {
+      const t = String(term).trim();
+      if (t.length < 2) continue;
+      const esc = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+      const re = new RegExp(`(?<![\\p{L}\\p{N}_])${esc}(?![\\p{L}\\p{N}_])`, "giu");
+      let m;
+      while ((m = re.exec(text))) out.push({ type: "CUSTOM", start: m.index, end: m.index + m[0].length, value: m[0] });
+    }
+
     if (want("NAME")) {
       NAME_RULES.forEach((re, i) => {
         re.lastIndex = 0;
@@ -289,7 +342,12 @@
           const raw = m[1];
           const generic = i === NAME_RULES.length - 1;
           const cleaned = cleanName(raw, generic);
-          if (!cleaned) continue;
+          if (!cleaned) {
+            // "Call Priya Patel": the first word is not a name, so try again
+            // starting at the next word.
+            if (generic) { const sp = raw.search(/[ \t]/); if (sp > 0) re.lastIndex = m.index + sp + 1; }
+            continue;
+          }
           const [offset, name] = cleaned;
           if (i === 1) {
             // Weak cues ("student", "from:") need a full name or a known first name.
@@ -313,7 +371,10 @@
         while ((m = re.exec(text))) out.push({ type: "NAME", start: m.index, end: m.index + w.length, value: w });
       }
     }
-    return resolve(out);
+    const found = resolve(out);
+    // `skip` lets the caller leave chosen values alone (for example a value
+    // the user decided to show).
+    return options && options.skip ? found.filter((f) => !options.skip(f)) : found;
   }
 
   // Keep the best finding where several overlap.
@@ -336,7 +397,7 @@
   }
 
   function norm(type, value) {
-    if (type === "NAME" || type === "EMAIL") return value.toLowerCase().replace(/\s+/g, " ");
+    if (type === "NAME" || type === "EMAIL" || type === "CUSTOM") return value.toLowerCase().replace(/\s+/g, " ");
     return value.replace(/[\s().-]/g, "").toLowerCase();
   }
 
@@ -380,5 +441,5 @@
     return counts;
   }
 
-  return { findAll, redact, restore, summarize, LABELS, GROUPS, SECRET_TYPES: Array.from(SECRET_TYPES), TYPES: Object.keys(LABELS), version: "0.1.1" };
+  return { findAll, redact, restore, summarize, LABELS, GROUPS, SECRET_TYPES: Array.from(SECRET_TYPES), TYPES: Object.keys(LABELS).filter((t) => t !== "CUSTOM"), version: "0.2.0" };
 });

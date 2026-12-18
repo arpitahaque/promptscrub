@@ -2,13 +2,17 @@
   "manifest_version": 3,
   "name": "PromptScrub: PII Redactor for AI Chats",
   "short_name": "PromptScrub",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Catches names, IDs, card numbers, API keys and passwords before you send them to ChatGPT, Claude or Gemini. 100% local.",
   "author": "Arpita Haque",
   "homepage_url": "https://github.com/arpitahaque/promptscrub",
   "permissions": [
-    "storage"
+    "storage",
+    "contextMenus"
   ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_title": "PromptScrub",
     "default_popup": "popup.html",
@@ -17,6 +21,15 @@
       "32": "icons/icon32.png",
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
+    }
+  },
+  "commands": {
+    "scrub-message": {
+      "suggested_key": {
+        "default": "Alt+Shift+S",
+        "mac": "Alt+Shift+S"
+      },
+      "description": "Redact sensitive data in the message box"
     }
   },
   "icons": {
@@ -37,6 +50,7 @@
         "https://chat.z.ai/*",
         "https://chatgpt.com/*",
         "https://claude.ai/*",
+        "https://copilot.com/*",
         "https://copilot.microsoft.com/*",
         "https://gemini.google.com/*",
         "https://grok.com/*",
@@ -56,10 +70,47 @@
       ],
       "js": [
         "detector.js",
+        "filetext.js",
         "content.js"
       ],
       "run_at": "document_idle",
       "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "vendor/pdfjs/pdf.min.mjs",
+        "vendor/pdfjs/pdf.worker.min.mjs"
+      ],
+      "matches": [
+        "https://aistudio.google.com/*",
+        "https://character.ai/*",
+        "https://chat.deepseek.com/*",
+        "https://chat.mistral.ai/*",
+        "https://chat.openai.com/*",
+        "https://chat.qwen.ai/*",
+        "https://chat.z.ai/*",
+        "https://chatgpt.com/*",
+        "https://claude.ai/*",
+        "https://copilot.com/*",
+        "https://copilot.microsoft.com/*",
+        "https://gemini.google.com/*",
+        "https://grok.com/*",
+        "https://huggingface.co/*",
+        "https://kimi.moonshot.cn/*",
+        "https://lmarena.ai/*",
+        "https://m365.cloud.microsoft/*",
+        "https://notebooklm.google.com/*",
+        "https://pi.ai/*",
+        "https://poe.com/*",
+        "https://www.kimi.com/*",
+        "https://www.meta.ai/*",
+        "https://www.perplexity.ai/*",
+        "https://www.phind.com/*",
+        "https://x.com/*",
+        "https://you.com/*"
+      ]
     }
   ]
 }

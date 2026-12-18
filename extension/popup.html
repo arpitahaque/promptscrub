@@ -7,6 +7,7 @@
   :root {
     --bg: #ffffff; --surface: #f7f7f8; --fg: #0d0d0d; --muted: #6b7280; --border: #e5e7eb;
     --track: #d1d5db; --primary: #10a37f; --primary-soft: #e7f6f1; --on-primary: #fff;
+    --warn: #d4342c; --warn-soft: #fdecec;
     --seg: #ececee; --seg-active: #ffffff; --shadow: 0 1px 2px rgba(0,0,0,.08);
     color-scheme: light;
   }
@@ -14,30 +15,74 @@
     :root {
       --bg: #1b1b1b; --surface: #242424; --fg: #ececec; --muted: #a3a3a3; --border: #333333;
       --track: #4a4a4a; --primary: #10a37f; --primary-soft: rgba(16,163,127,.16); --on-primary: #fff;
+      --warn: #f87171; --warn-soft: rgba(239,68,68,.16);
       --seg: #2f2f2f; --seg-active: #434343; --shadow: 0 1px 2px rgba(0,0,0,.4);
       color-scheme: dark;
     }
   }
   * { box-sizing: border-box; margin: 0; }
-  body { width: 360px; background: var(--bg); color: var(--fg);
+  html, body { height: 560px; }
+  body { width: 360px; background: var(--bg); color: var(--fg); display: flex; flex-direction: column; overflow: hidden;
     font: 13px/18px ui-sans-serif, -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased; }
   svg { display: block; flex: none; }
 
-  header { display: flex; align-items: center; gap: 12px; padding: 16px; }
-  .logo { width: 36px; height: 36px; display: block; flex: none; }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 16px 10px; }
+  .logo { width: 32px; height: 32px; display: block; flex: none; }
   .brand { flex: 1; min-width: 0; }
   h1 { font-size: 15px; line-height: 20px; font-weight: 600; }
   .status { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; line-height: 16px; }
   .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
   body.off .status::before { background: var(--track); }
 
-  main { padding: 0 12px 12px; display: grid; gap: 12px; }
-  body.off main .card:not(.always) { opacity: .5; pointer-events: none; }
+  /* Tabs */
+  nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 0 12px; padding: 3px; background: var(--seg); border-radius: 10px; }
+  nav button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 30px; border: 0; border-radius: 8px;
+    background: transparent; color: var(--muted); font: inherit; font-weight: 500; cursor: pointer; }
+  nav button:hover { color: var(--fg); }
+  nav button[aria-selected="true"] { background: var(--seg-active); color: var(--fg); box-shadow: var(--shadow); }
+  nav button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+  main { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; scrollbar-width: thin; }
+  section[role="tabpanel"] { gap: 10px !important; }
+  section[role="tabpanel"] { display: grid; gap: 12px; }
+  section[hidden] { display: none; }
+  body.off .needs-on { opacity: .5; pointer-events: none; }
   .card { background: var(--surface); border-radius: 12px; padding: 4px 12px; }
   .card.pad { padding: 12px; }
 
-  .row { display: flex; align-items: center; gap: 12px; min-height: 52px; cursor: pointer; }
+  /* Overview on the Protect tab */
+  .overview { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .metric { background: var(--surface); border-radius: 12px; padding: 8px 12px; }
+  .metric .num { font-size: 20px; line-height: 24px; font-weight: 600; }
+  .metric .cap { color: var(--muted); font-size: 11.5px; line-height: 15px; }
+  .metric.warn .num { color: var(--warn); }
+  .metric.ok .num { color: var(--primary); }
+  .sitehead { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 24px; }
+  .sitename { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .metric.site.off .sitename { color: var(--muted); }
+  .switch input:disabled + .track { opacity: .4; }
+  .words { padding: 10px 12px 12px; }
+  .words + .words { border-top: 1px solid var(--border); }
+  .words .wt { font-weight: 500; }
+  .words .wh { color: var(--muted); font-size: 12px; line-height: 16px; margin: 1px 0 8px; }
+  .addrow { display: flex; gap: 6px; }
+  .addrow input { flex: 1; min-width: 0; height: 30px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; outline: none; }
+  .addrow input:focus { border-color: var(--primary); }
+  .addrow button { height: 30px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; font-weight: 500; cursor: pointer; }
+  .addrow button:hover { border-color: var(--primary); color: var(--primary); }
+  .wlist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .wlist:empty { display: none; }
+  .wchip { display: inline-flex; align-items: center; gap: 2px; height: 24px; padding: 0 2px 0 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 500; }
+  .wchip.never { background: var(--seg); color: var(--fg); }
+  .wchip button { width: 20px; height: 20px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; display: grid; place-items: center; opacity: .7; }
+  .wchip button:hover { opacity: 1; background: var(--border); }
+  .paused { display: none; align-items: center; gap: 10px; background: var(--surface); border-radius: 12px; padding: 12px; }
+  body.off .paused { display: flex; }
+  .paused .t { flex: 1; color: var(--muted); }
+  .btn { height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 600; cursor: pointer; }
+
+  .row { display: flex; align-items: center; gap: 12px; min-height: 42px; cursor: pointer; }
   .row + .row { border-top: 1px solid var(--border); }
   .row .text { flex: 1; min-width: 0; }
   .row .title { font-size: 13px; line-height: 18px; font-weight: 500; }
@@ -51,46 +96,60 @@
   .switch input:checked + .track::after { transform: translateX(14px); }
   .switch input:focus-visible + .track { outline: 2px solid var(--primary); outline-offset: 2px; }
 
-  .seg-label { border-top: 1px solid var(--border); padding-top: 12px; font-weight: 500; }
-  .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--seg); border-radius: 9px; padding: 2px; margin: 8px 0 12px; }
+  .seg-label { font-weight: 500; padding-top: 8px; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--seg); border-radius: 9px; padding: 2px; margin: 6px 0 10px; }
   .seg button { border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 500; height: 28px; border-radius: 7px; cursor: pointer; }
   .seg button[aria-pressed="true"] { background: var(--seg-active); color: var(--fg); box-shadow: var(--shadow); }
   .seg button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 
-  .stat { display: flex; align-items: center; gap: 12px; }
-  .stat .icon { width: 32px; height: 32px; border-radius: 9px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; }
-  .stat .num { font-size: 20px; line-height: 24px; font-weight: 600; }
-  .stat .hint { color: var(--muted); font-size: 12px; line-height: 16px; }
-
-  details.card { padding: 0 12px; }
-  summary { list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; font-weight: 500; }
-  summary::-webkit-details-marker { display: none; }
-  summary .meta { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 400; font-size: 12px; }
-  summary .chev { transition: transform .15s; }
-  details[open] summary .chev { transform: rotate(180deg); }
-  .group { padding: 4px 0 8px; border-top: 1px solid var(--border); }
-  .group-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 4px; }
+  /* Detect tab */
+  .dhead { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 2px 0; }
+  .dhead b { font-weight: 600; }
+  .dhead span { color: var(--muted); font-size: 12px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .preset { height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+    font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+  .preset:hover { border-color: var(--primary); }
+  .preset[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .preset:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .presets-note { color: var(--muted); font-size: 11.5px; line-height: 16px; }
+  .group { padding: 4px 0 8px; }
+  .group + .group { border-top: 1px solid var(--border); }
+  .group-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 0 4px; }
   .group-name { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
   .link { border: 0; background: none; color: var(--primary); font: inherit; font-size: 12px; cursor: pointer; padding: 0; }
   .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-
   .check { display: flex; align-items: center; gap: 8px; min-height: 30px; cursor: pointer; font-size: 12.5px; line-height: 16px; position: relative; }
   .check input { position: absolute; opacity: 0; width: 0; height: 0; }
   .box { width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid var(--track); display: grid; place-items: center; flex: none; transition: background .12s, border-color .12s; color: transparent; }
   .check input:checked + .box { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
   .check input:focus-visible + .box { outline: 2px solid var(--primary); outline-offset: 2px; }
 
-  textarea { width: 100%; height: 68px; resize: vertical; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font: inherit; outline: none; }
+  /* Tools tab */
+  .tool { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 0; text-align: left; font: inherit; color: var(--fg); cursor: pointer; }
+  .tool:hover { background: var(--border); }
+  .tool:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .ticon { width: 32px; height: 32px; border-radius: 9px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; flex: none; }
+  .tool .text { flex: 1; min-width: 0; display: grid; }
+  .tool .title, .card-title { font-size: 13px; line-height: 18px; font-weight: 500; }
+  .tool .hint { font-size: 12px; line-height: 16px; color: var(--muted); }
+  .card-title { margin-bottom: 8px; }
+  textarea { width: 100%; height: 64px; resize: vertical; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font: inherit; outline: none; }
   textarea:focus { border-color: var(--primary); }
-  pre { white-space: pre-wrap; word-break: break-word; background: var(--bg); border: 1px dashed var(--border); border-radius: 10px; padding: 8px 10px; margin: 8px 0 12px; min-height: 36px; font: 12px/18px ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted); }
+  pre { white-space: pre-wrap; word-break: break-word; background: var(--bg); border: 1px dashed var(--border); border-radius: 10px; padding: 8px 10px; margin-top: 8px; min-height: 36px; font: 12px/18px ui-monospace, "SF Mono", Menlo, monospace; color: var(--muted); }
+  .kv { display: flex; justify-content: space-between; align-items: center; min-height: 40px; }
+  .kv + .kv { border-top: 1px solid var(--border); }
+  .kv span:first-child { color: var(--muted); }
+  kbd { font: 11px ui-monospace, "SF Mono", Menlo, monospace; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
 
-  footer { display: flex; gap: 8px; align-items: flex-start; padding: 0 16px 16px; color: var(--muted); font-size: 11.5px; line-height: 16px; }
-  footer a { color: var(--muted); }
+  footer { display: flex; gap: 6px; align-items: center; padding: 8px 16px 10px; color: var(--muted); font-size: 11.5px; line-height: 16px; border-top: 1px solid var(--border); }
 </style>
 </head>
 <body>
   <header>
-    <img class="logo" src="icons/icon128.png" alt="" width="36" height="36">
+    <img class="logo" src="icons/icon128.png" alt="" width="32" height="32">
     <div class="brand">
       <h1>PromptScrub</h1>
       <div class="status" id="status">Protecting your AI chats</div>
@@ -98,46 +157,103 @@
     <label class="switch" title="Turn protection on or off"><input type="checkbox" id="enabled" aria-label="Protection"><span class="track"></span></label>
   </header>
 
+  <nav role="tablist" aria-label="PromptScrub sections">
+    <button role="tab" id="tab-protect" aria-controls="panel-protect" aria-selected="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>Protect</button>
+    <button role="tab" id="tab-detect" aria-controls="panel-detect" aria-selected="false">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Detect</button>
+    <button role="tab" id="tab-tools" aria-controls="panel-tools" aria-selected="false">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Tools</button>
+  </nav>
+
   <main>
-    <div class="card">
-      <label class="row">
-        <div class="text"><div class="title">Warn before sending</div><div class="hint">Stops a message that still has private data</div></div>
-        <span class="switch"><input type="checkbox" id="sendGuard"><span class="track"></span></span>
-      </label>
-      <label class="row">
-        <div class="text"><div class="title">Show real values in replies</div><div class="hint">Swaps [NAME_1] back, on your screen only</div></div>
-        <span class="switch"><input type="checkbox" id="restore"><span class="track"></span></span>
-      </label>
-      <div class="seg-label">When I paste private data</div>
-      <div class="seg" role="group" aria-label="When I paste private data" id="pasteMode">
-        <button type="button" data-value="ask">Ask me</button>
-        <button type="button" data-value="auto">Redact</button>
-        <button type="button" data-value="off">Do nothing</button>
+    <section role="tabpanel" id="panel-protect" aria-labelledby="tab-protect">
+      <div class="paused"><span class="t">Protection is paused. Nothing is checked.</span><button class="btn" id="resume" type="button">Turn on</button></div>
+      <div class="overview needs-on">
+        <div class="metric" id="liveBox"><div class="num" id="live">–</div><div class="cap" id="liveCap">open an AI chat to check</div></div>
+        <div class="metric site" id="siteBox">
+          <div class="sitehead"><span class="sitename" id="siteName">This site</span>
+            <label class="switch" title="Protect this site"><input type="checkbox" id="siteOn" aria-label="Protect this site" disabled><span class="track"></span></label></div>
+          <div class="cap" id="siteCap">Open an AI chat to use</div>
+        </div>
       </div>
-    </div>
-
-    <div class="card pad always">
-      <div class="stat">
-        <div class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-        <div><div class="num" id="count">0</div><div class="hint">items kept out of AI chats on this device</div></div>
+      <div class="card needs-on">
+        <label class="row">
+          <div class="text"><div class="title">Warn before sending</div><div class="hint">Stops a message that still has private data</div></div>
+          <span class="switch"><input type="checkbox" id="sendGuard"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <div class="text"><div class="title">Buttons in the chat box</div><div class="hint">One-click Redact and placeholder chips</div></div>
+          <span class="switch"><input type="checkbox" id="inlineBar"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <div class="text"><div class="title">Check files before upload</div><div class="hint">Text and Word files you add to a chat</div></div>
+          <span class="switch"><input type="checkbox" id="fileGuard"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <div class="text"><div class="title">Show real values in replies</div><div class="hint">Swaps [NAME_1] back, highlighted, on your screen only</div></div>
+          <span class="switch"><input type="checkbox" id="restore"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <div class="text"><div class="title">Ask the AI to keep placeholders</div><div class="hint">Adds a short note to redacted messages</div></div>
+          <span class="switch"><input type="checkbox" id="aiNote"><span class="track"></span></span>
+        </label>
       </div>
-    </div>
+      <div class="card needs-on">
+        <div class="seg-label">When I paste private data</div>
+        <div class="seg" role="group" aria-label="When I paste private data" id="pasteMode">
+          <button type="button" data-value="ask">Ask me</button>
+          <button type="button" data-value="auto">Redact</button>
+          <button type="button" data-value="off">Do nothing</button>
+        </div>
+      </div>
+    </section>
 
-    <details class="card" id="detect">
-      <summary>What to detect <span class="meta"><span id="detectCount"></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
-      <div id="groups"></div>
-    </details>
+    <section role="tabpanel" id="panel-detect" aria-labelledby="tab-detect" hidden>
+      <div class="dhead"><b>What to detect</b><span id="detectCount"></span></div>
+      <div class="presets" id="presets" role="group" aria-label="Quick presets"></div>
+      <div class="presets-note">Everything is recommended. Presets only switch the boxes below; secrets stay on in every preset.</div>
+      <div class="card" style="padding:0" id="wordsCard">
+        <div class="words">
+          <div class="wt">Always hide</div>
+          <div class="wh">Company, project or client names. Becomes [CUSTOM_1].</div>
+          <form class="addrow" id="hideForm"><input id="hideInput" placeholder="e.g. Project Bluebird" maxlength="80" aria-label="Word to always hide"><button type="submit">Add</button></form>
+          <div class="wlist" id="hideList"></div>
+        </div>
+        <div class="words">
+          <div class="wt">Never flag</div>
+          <div class="wh">Words PromptScrub catches by mistake.</div>
+          <form class="addrow" id="neverForm"><input id="neverInput" placeholder="e.g. Jordan Peterson" maxlength="80" aria-label="Word never to flag"><button type="submit">Add</button></form>
+          <div class="wlist" id="neverList"></div>
+        </div>
+      </div>
+      <div class="card" id="groups"></div>
+    </section>
 
-    <details class="card always">
-      <summary>Try it <span class="meta"><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
-      <textarea id="try" placeholder="Type or paste text, e.g. Email jane.doe@example.com, SSN 123-45-6789"></textarea>
-      <pre id="out">Redacted text appears here.</pre>
-    </details>
+    <section role="tabpanel" id="panel-tools" aria-labelledby="tab-tools" hidden>
+      <button class="card tool" id="openCleaner" type="button">
+        <span class="ticon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m9 15 2 2 4-4"/></svg></span>
+        <span class="text"><span class="title">Clean a file</span><span class="hint">PDF, Word, CSV, TXT, .env and more</span></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted)"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <div class="card pad">
+        <div class="card-title">Try it</div>
+        <textarea id="try" placeholder="Type or paste text, e.g. Email jane.doe@example.com, SSN 123-45-6789"></textarea>
+        <pre id="out">Redacted text appears here.</pre>
+      </div>
+      <div class="card">
+        <div class="kv"><span>Redact shortcut</span><span><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></span></div>
+        <div class="kv"><span>Change shortcut</span><a href="#" id="shortcuts">Keyboard shortcuts</a></div>
+        <div class="kv"><span>Items kept out of AI chats</span><b id="count">0</b></div>
+        <div class="kv"><span>Version</span><span id="version"></span></div>
+        <div class="kv"><span>Source code</span><a href="https://github.com/arpitahaque/promptscrub" target="_blank" rel="noopener">GitHub</a></div>
+      </div>
+    </section>
   </main>
 
   <footer>
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-top:1px"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-    <span>Runs entirely on your device. Nothing you type is stored or sent anywhere. <a href="https://github.com/arpitahaque/promptscrub" target="_blank" rel="noopener">Source code</a></span>
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    <span>Runs on your device. Nothing is stored or sent anywhere. Free and open source.</span>
   </footer>
   <script src="detector.js"></script>
   <script src="popup.js"></script>

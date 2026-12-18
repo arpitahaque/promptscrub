@@ -15,10 +15,21 @@ results = []
 def check(name, cond, extra=""):
     results.append(bool(cond)); print(("PASS " if cond else "FAIL ") + name + (("  -> " + extra) if not cond and extra else ""))
 
+
+def close_welcome(ctx):
+    """First install opens the welcome page in a new tab; close it like a user would."""
+    import time
+    for _ in range(20):
+        if any("welcome.html" in pg.url for pg in ctx.pages): break
+        time.sleep(0.2)
+    for pg in list(ctx.pages):
+        if "welcome.html" in pg.url: pg.close()
+
 with sync_playwright() as p:
     ctx = p.chromium.launch_persistent_context(tempfile.mkdtemp(), channel=CHANNEL, headless=False,
         args=["--headless=new", f"--disable-extensions-except={EXT}", f"--load-extension={EXT}"])
-    page = ctx.new_page()
+    close_welcome(ctx)
+    page = ctx.new_page(); page.bring_to_front()
     page.route("https://chatgpt.com/**", lambda r: r.fulfill(status=200, content_type="text/html", body=PAGE))
     page.goto("https://chatgpt.com/"); page.wait_for_timeout(1200)
     doc = lambda: page.evaluate("window.pmView.state.doc.textContent")

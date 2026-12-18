@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean a file · PromptScrub</title>
+<link rel="icon" href="icons/icon32.png">
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f7f7f8; --fg: #0d0d0d; --muted: #6b7280; --border: #e5e7eb; --divider: #f0f1f3;
+    --chip: #f3f4f6; --primary: #10a37f; --primary-hover: #0e8f70; --primary-soft: #e7f6f1; --on-primary: #fff;
+    --warn-fg: #d4342c; --warn-bg: #fdecec; --shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 28px rgba(0,0,0,.08);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1b1b1b; --surface: #242424; --fg: #ececec; --muted: #a3a3a3; --border: #333333; --divider: #2c2c2c;
+      --chip: #2f2f2f; --primary: #10a37f; --primary-hover: #13b98f; --primary-soft: rgba(16,163,127,.16); --on-primary: #fff;
+      --warn-fg: #f87171; --warn-bg: rgba(239,68,68,.16); --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.4);
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--fg); font: 14px/20px ui-sans-serif, -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  svg { display: block; flex: none; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 40px 24px 64px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+  header img { width: 40px; height: 40px; }
+  h1 { font-size: 22px; line-height: 28px; font-weight: 600; }
+  .lead { color: var(--muted); margin-top: 2px; }
+
+  .drop { border: 1.5px dashed var(--border); border-radius: 16px; background: var(--surface); padding: 36px 24px; text-align: center; cursor: pointer; transition: border-color .12s, background .12s; }
+  .drop:hover, .drop.over { border-color: var(--primary); background: var(--primary-soft); }
+  .drop .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; margin: 0 auto 12px; }
+  .drop .big { font-size: 15px; font-weight: 600; }
+  .drop .small { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .drop:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+
+  .files { display: grid; gap: 16px; margin-top: 24px; }
+  .file { border: 1px solid var(--border); border-radius: 16px; padding: 18px; background: var(--bg); box-shadow: var(--shadow); }
+  .fhead { display: flex; align-items: flex-start; gap: 12px; }
+  .ficon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); }
+  .ficon.warn { background: var(--warn-bg); color: var(--warn-fg); }
+  .fname { font-weight: 600; word-break: break-all; }
+  .fmeta { color: var(--muted); font-size: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .chip { font-size: 12px; line-height: 16px; padding: 3px 8px; border-radius: 999px; background: var(--chip); color: var(--fg); }
+  .chip.secret { background: var(--warn-bg); color: var(--warn-fg); font-weight: 600; }
+  pre { white-space: pre-wrap; word-break: break-word; background: var(--surface); border-radius: 10px; padding: 12px; margin-top: 12px; max-height: 260px; overflow: auto; font: 12px/18px ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--fg); }
+  .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .btn { height: 36px; padding: 0 14px; border-radius: 10px; border: 0; font: inherit; font-weight: 500; cursor: pointer; }
+  .primary { background: var(--primary); color: var(--on-primary); }
+  .primary:hover { background: var(--primary-hover); }
+  .secondary { background: var(--chip); color: var(--fg); }
+  .btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .err { color: var(--warn-fg); margin-top: 8px; font-size: 13px; }
+
+  .note { display: flex; gap: 8px; color: var(--muted); font-size: 12.5px; line-height: 18px; margin-top: 28px; }
+  .note svg { margin-top: 2px; }
+  .types { color: var(--muted); font-size: 12.5px; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="icons/icon128.png" alt="">
+      <div>
+        <h1>Clean a file</h1>
+        <div class="lead">Remove names, IDs, card numbers, keys and passwords before you upload a file to an AI chat.</div>
+      </div>
+    </header>
+
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Choose files to clean">
+      <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg></div>
+      <div class="big">Drop files here or click to choose</div>
+      <div class="small">PDF, Word (.docx), TXT, CSV, JSON, .env, logs, code and more · up to 25 MB each</div>
+      <input type="file" id="pick" multiple hidden>
+    </div>
+
+    <div class="files" id="files"></div>
+
+    <div class="note">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span>Files are read on this computer only and are never uploaded. Cleaned copies use placeholders like <b>[NAME_1]</b>. PDF and Word files are saved as plain text.</span>
+    </div>
+  </div>
+  <script src="detector.js"></script>
+  <script src="filetext.js"></script>
+  <script type="module" src="clean.js"></script>
+</body>
+</html>

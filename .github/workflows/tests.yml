@@ -23,11 +23,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install playwright && python -m playwright install --with-deps chromium
-      - name: Extension in a real browser (mock page, ProseMirror, Quill)
+      - run: pip install playwright reportlab && python -m playwright install --with-deps chromium
+      - name: Extension in a real browser (mock page, ProseMirror, Quill, files)
         env:
           PS_BROWSER: chromium
         run: |
           python test/browser_test.py
           python test/prosemirror_test.py
           python test/quill_test.py
+          python test/files_test.py
+          python test/bar_test.py
