@@ -44,7 +44,7 @@
   nav button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 
   main { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; scrollbar-width: thin; }
-  section[role="tabpanel"] { gap: 10px !important; }
+  section[role="tabpanel"] { gap: 8px !important; }
   section[role="tabpanel"] { display: grid; gap: 12px; }
   section[hidden] { display: none; }
   body.off .needs-on { opacity: .5; pointer-events: none; }
@@ -82,7 +82,7 @@
   .paused .t { flex: 1; color: var(--muted); }
   .btn { height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 600; cursor: pointer; }
 
-  .row { display: flex; align-items: center; gap: 12px; min-height: 42px; cursor: pointer; }
+  .row { display: flex; align-items: center; gap: 12px; min-height: 40px; cursor: pointer; }
   .row + .row { border-top: 1px solid var(--border); }
   .row .text { flex: 1; min-width: 0; }
   .row .title { font-size: 13px; line-height: 18px; font-weight: 500; }
@@ -179,7 +179,7 @@
       </div>
       <div class="card needs-on">
         <label class="row">
-          <div class="text"><div class="title">Warn before sending</div><div class="hint">Stops a message that still has private data</div></div>
+          <div class="text"><div class="title">Warn before sending</div><div class="hint">Holds messages that have private data</div></div>
           <span class="switch"><input type="checkbox" id="sendGuard"><span class="track"></span></span>
         </label>
         <label class="row">
@@ -187,11 +187,11 @@
           <span class="switch"><input type="checkbox" id="inlineBar"><span class="track"></span></span>
         </label>
         <label class="row">
-          <div class="text"><div class="title">Check files before upload</div><div class="hint">Text and Word files you add to a chat</div></div>
+          <div class="text"><div class="title">Check files before upload</div><div class="hint">PDF, Word and text files</div></div>
           <span class="switch"><input type="checkbox" id="fileGuard"><span class="track"></span></span>
         </label>
         <label class="row">
-          <div class="text"><div class="title">Show real values in replies</div><div class="hint">Swaps [NAME_1] back, highlighted, on your screen only</div></div>
+          <div class="text"><div class="title">Show real values in replies</div><div class="hint">Real values, on your screen only</div></div>
           <span class="switch"><input type="checkbox" id="restore"><span class="track"></span></span>
         </label>
         <label class="row">

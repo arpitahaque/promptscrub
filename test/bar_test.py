@@ -244,6 +244,10 @@ with sync_playwright() as p:
     check("popup opens on Protect tab", pp.is_visible("#sendGuard + .track") and not pp.is_visible("#presets"))
     pp.screenshot(path=f"{SHOTS}/popup_protect.png")
     check("protect tab fits without scrolling", pp.evaluate("(() => { const m = document.querySelector('main'); return m.scrollHeight <= m.clientHeight + 1; })()"))
+    # Also with a wider font (DejaVu Sans, the default on many Linux systems).
+    pp.add_style_tag(content="body, body * { font-family: 'DejaVu Sans', sans-serif !important; }"); pp.wait_for_timeout(150)
+    check("protect tab fits with a wide font", pp.evaluate("(() => { const m = document.querySelector('main'); return m.scrollHeight <= m.clientHeight + 1; })()"))
+    pp.reload(); pp.wait_for_timeout(400)
     pp.click("#tab-detect"); pp.wait_for_timeout(200)
     pp.click("button.preset:has-text('Developer')"); pp.wait_for_timeout(300)
     dis = sw.evaluate("new Promise(r => chrome.storage.sync.get({disabledTypes: []}, s => r(s.disabledTypes)))")
