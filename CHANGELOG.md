@@ -2,7 +2,7 @@
 
 ## 0.2.0 - 2026-12-17
 
-- **File guard:** text files (TXT, CSV, JSON, `.env`, logs, code and more) and Word documents added to an
+- **File guard:** PDF, Word and text files (TXT, CSV, JSON, `.env`, logs, code and more) added to an
   AI chat, by file picker or drag and drop, are checked before the site receives them. Choose *Upload cleaned
   copy*, *Upload original* or *Cancel*.
 - **Restored values are marked:** values PromptScrub shows back on your screen (in replies and file
@@ -44,9 +44,9 @@
 - **Popup in tabs:** Protect (live status and switches), Detect (presets and per-type boxes) and Tools
   (Clean a file, Try it, shortcut, version). It remembers the last tab.
 - New settings: *Check files before upload*, *Buttons in the chat box*, *Ask the AI to keep placeholders*.
-- No new permissions. Every feature is free.
-- New browser test suites: files and the shortcut (`test/files_test.py`, 20 checks) and the chat-box bar,
-  note and presets (`test/bar_test.py`, 18 checks).
+- Every feature is free.
+- New browser test suites: files and the shortcut (`test/files_test.py`) and the chat-box controls
+  (`test/bar_test.py`). In all: 14 unit tests and 102 browser checks.
 
 ## 0.1.1 - 2026-12-02
 
